@@ -29,8 +29,8 @@ The debug APK is signed with the standard Android debug keystore and is intended
 ## GitHub Actions debug APK
 
 1. Push this workflow to the repository.
-2. Open **Actions → Android APK → Run workflow**.
-3. Download the `pchecker-android-debug-apk` artifact from the completed run.
+2. Open Actions, select Android APK, then select Run workflow.
+3. Download the `cadence-android-debug-apk` artifact from the completed run.
 
 The workflow runs `npm ci`, generates the Android project with Expo prebuild, runs `./gradlew assembleDebug`, and uploads the APK. It requires no repository secrets.
 

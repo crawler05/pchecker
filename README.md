@@ -1,6 +1,6 @@
-# Pchecker
+# Cadence
 
-Local-first period and cycle tracking built with Expo and TypeScript.
+Cadence is a local-first period and cycle tracker built with Expo and TypeScript. Your data stays on the device, with no accounts, cloud sync, or third-party analytics.
 
 ## Commands
 

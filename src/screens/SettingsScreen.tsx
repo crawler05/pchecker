@@ -7,7 +7,8 @@ import {
   shareBackup,
 } from '../backup/backup';
 import type { BackupFormat, BackupImportMode } from '../backup/backup';
-import { AppText, Button, Card, Chip, Screen, TextField } from '../components/ui';
+import { PrimaryScreen } from '../components/PrimaryScreen';
+import { AppText, Button, Card, Chip, TextField } from '../components/ui';
 import type { ThemeMode } from '../domain/types';
 import {
   clearAppLockCredentials,
@@ -249,8 +250,7 @@ export function SettingsScreen() {
   };
 
   return (
-    <Screen>
-      <AppText variant="display">Settings</AppText>
+    <PrimaryScreen title="Settings">
 
       <Card>
         <AppText variant="headline">Appearance</AppText>
@@ -344,7 +344,7 @@ export function SettingsScreen() {
               Your PIN is salted and hashed in SecureStore. Leave both PIN fields blank to keep an existing PIN.
             </AppText>
             <TextField
-              label={lockConfigured ? 'New PIN (optional)' : 'Create PIN (4–6 digits)'}
+              label={lockConfigured ? 'New PIN (optional)' : 'Create PIN (4-6 digits)'}
               value={pin}
               onChangeText={setPin}
               keyboardType="number-pad"
@@ -366,7 +366,7 @@ export function SettingsScreen() {
       </Card>
 
       <Button
-        title={isSaving ? 'Saving…' : 'Save settings'}
+        title={isSaving ? 'Saving' : 'Save settings'}
         onPress={() => void saveSettings()}
         disabled={isSaving}
       />
@@ -425,6 +425,6 @@ export function SettingsScreen() {
       {message ? <AppText color="success">{message}</AppText> : null}
       {error ? <AppText color="danger">{error}</AppText> : null}
       {storeError ? <AppText color="danger">{storeError.message}</AppText> : null}
-    </Screen>
+    </PrimaryScreen>
   );
 }

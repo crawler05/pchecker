@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { AppText, Button, Card, Screen } from '../components/ui';
+import { PrimaryScreen } from '../components/PrimaryScreen';
+import { AppText, Button, Card } from '../components/ui';
 import { FLOW_OPTIONS } from '../constants/logOptions';
 import {
   addCalendarDays,
@@ -65,8 +66,7 @@ export function CalendarScreen() {
     navigation.navigate('DailyLog', { date });
 
   return (
-    <Screen>
-      <AppText variant="display">Calendar</AppText>
+    <PrimaryScreen title="Calendar">
       <View
         style={{
           flexDirection: 'row',
@@ -274,9 +274,9 @@ export function CalendarScreen() {
       </Card>
 
       <AppText variant="caption" color="muted">
-        Predicted and fertile markers are estimates—not medical advice or
-        contraception.
+        Predicted and fertile markers are estimates. They are not medical advice
+        or contraception.
       </AppText>
-    </Screen>
+    </PrimaryScreen>
   );
 }

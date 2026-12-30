@@ -4,7 +4,8 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { IrregularityBanner } from '../components/IrregularityBanner';
 import { QuickLog } from '../components/QuickLog';
 import { StatusCard } from '../components/StatusCard';
-import { AppText, Screen } from '../components/ui';
+import { PrimaryScreen } from '../components/PrimaryScreen';
+import { AppText } from '../components/ui';
 import type { FlowIntensity } from '../domain/types';
 import type { RootStackParamList } from '../navigation/types';
 import { useCycleStoreContext } from '../state/CycleStoreProvider';
@@ -42,8 +43,7 @@ export function HomeScreen() {
   };
 
   return (
-    <Screen>
-      <AppText variant="display">Pchecker</AppText>
+    <PrimaryScreen title="Home">
       <AppText variant="body" color="muted" style={{ marginTop: -tokens.spacing.sm }}>
         {formatCalendarDateLong(today)}
       </AppText>
@@ -62,6 +62,6 @@ export function HomeScreen() {
       <AppText variant="caption" color="muted">
         Your data is stored only on this device.
       </AppText>
-    </Screen>
+    </PrimaryScreen>
   );
 }

@@ -1,13 +1,8 @@
 import type { CalendarDate } from '../domain/types';
 
-export type RootStackParamList = {
-  Tabs: undefined;
-  DailyLog: { date: CalendarDate } | undefined;
-};
+export type PrimaryRoute = 'Home' | 'Calendar' | 'Insights' | 'Settings' | 'About';
 
-export type TabParamList = {
-  Home: undefined;
-  Calendar: undefined;
-  Insights: undefined;
-  Settings: undefined;
+export type RootStackParamList = {
+  Primary: undefined;
+  DailyLog: { date: CalendarDate } | undefined;
 };

@@ -13,6 +13,7 @@ export function Chip({ label, selected, onPress, disabled = false }: ChipProps) 
   const { tokens } = useTheme();
   return (
     <Pressable
+      accessible
       accessibilityRole="button"
       accessibilityState={{ selected, disabled }}
       disabled={disabled}

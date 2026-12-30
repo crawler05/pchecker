@@ -3,41 +3,13 @@ import {
   DefaultTheme,
   NavigationContainer,
 } from '@react-navigation/native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { CalendarScreen } from '../screens/CalendarScreen';
 import { DailyLogScreen } from '../screens/DailyLogScreen';
-import { HomeScreen } from '../screens/HomeScreen';
-import { InsightsScreen } from '../screens/InsightsScreen';
-import { SettingsScreen } from '../screens/SettingsScreen';
 import { useTheme } from '../theme/ThemeProvider';
-import type { RootStackParamList, TabParamList } from './types';
+import { PrimaryNavigation } from './PrimaryNavigation';
+import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
-const Tab = createBottomTabNavigator<TabParamList>();
-
-function Tabs() {
-  const { tokens } = useTheme();
-  return (
-    <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: tokens.colors.primary,
-        tabBarInactiveTintColor: tokens.colors.textMuted,
-        tabBarStyle: {
-          backgroundColor: tokens.colors.surface,
-          borderTopColor: tokens.colors.border,
-        },
-        tabBarLabelStyle: { fontSize: tokens.typography.caption },
-      }}
-    >
-      <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Calendar" component={CalendarScreen} />
-      <Tab.Screen name="Insights" component={InsightsScreen} />
-      <Tab.Screen name="Settings" component={SettingsScreen} />
-    </Tab.Navigator>
-  );
-}
 
 export function AppNavigator() {
   const { tokens, mode } = useTheme();
@@ -59,7 +31,7 @@ export function AppNavigator() {
       }}
     >
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-        <Stack.Screen name="Tabs" component={Tabs} />
+        <Stack.Screen name="Primary" component={PrimaryNavigation} />
         <Stack.Screen
           name="DailyLog"
           component={DailyLogScreen}

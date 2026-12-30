@@ -80,7 +80,7 @@ export function AppLockGate({ children }: PropsWithChildren) {
       setIsProcessing(true);
       try {
         const result = await LocalAuthentication.authenticateAsync({
-          promptMessage: 'Unlock Pchecker',
+          promptMessage: 'Unlock Cadence',
           cancelLabel: 'Use PIN',
           disableDeviceFallback: true,
         });
@@ -173,7 +173,7 @@ export function AppLockGate({ children }: PropsWithChildren) {
       >
         <ActivityIndicator size="large" color={tokens.colors.primary} />
         <AppText variant="body" color="muted">
-          {status === 'biometric' ? 'Confirm biometric unlock' : 'Checking app lock…'}
+          {status === 'biometric' ? 'Confirm biometric unlock' : 'Checking app lock'}
         </AppText>
       </Screen>
     );
@@ -183,7 +183,7 @@ export function AppLockGate({ children }: PropsWithChildren) {
     <Screen>
       <View style={{ flex: 1, justifyContent: 'center' }}>
         <Card>
-          <AppText variant="title">Unlock Pchecker</AppText>
+          <AppText variant="title">Unlock Cadence</AppText>
           <AppText variant="body" color="muted" style={{ marginTop: tokens.spacing.sm }}>
             {biometricAvailable
               ? 'Use your PIN if biometric unlock is unavailable or cancelled.'
@@ -204,7 +204,7 @@ export function AppLockGate({ children }: PropsWithChildren) {
             </AppText>
           ) : null}
           <Button
-            title={isProcessing ? 'Unlocking…' : 'Unlock'}
+            title={isProcessing ? 'Unlocking' : 'Unlock'}
             onPress={() => void unlockWithPin()}
             disabled={isProcessing}
             style={{ marginTop: tokens.spacing.lg }}

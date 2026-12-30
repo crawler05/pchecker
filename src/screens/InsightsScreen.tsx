@@ -1,5 +1,6 @@
 import { View } from 'react-native';
-import { AppText, Card, Screen } from '../components/ui';
+import { PrimaryScreen } from '../components/PrimaryScreen';
+import { AppText, Card } from '../components/ui';
 import { useCycleStoreContext } from '../state/CycleStoreProvider';
 import { useTheme } from '../theme/ThemeProvider';
 
@@ -52,8 +53,7 @@ export function InsightsScreen() {
         : 'Irregular';
 
   return (
-    <Screen>
-      <AppText variant="display">Insights</AppText>
+    <PrimaryScreen title="Insights">
 
       <Card style={{ borderColor: variabilityColor }}>
         <AppText variant="headline" style={{ color: variabilityColor }}>
@@ -127,7 +127,7 @@ export function InsightsScreen() {
                     }}
                   >
                     <AppText variant="caption" color="muted">
-                      {`Cycle ${index + 1} · ${cycle.periodStart}`}
+                      {`Cycle ${index + 1} - ${cycle.periodStart}`}
                     </AppText>
                     <AppText variant="caption">{`${length} days`}</AppText>
                   </View>
@@ -167,7 +167,7 @@ export function InsightsScreen() {
           <View style={{ gap: tokens.spacing.lg, marginTop: tokens.spacing.md }}>
             {flaggedCycles.map((cycle) => (
               <View key={cycle.periodStart} style={{ gap: tokens.spacing.xs }}>
-                <AppText variant="body">{`${cycle.periodStart} · ${cycle.cycleLength} days`}</AppText>
+                <AppText variant="body">{`${cycle.periodStart} - ${cycle.cycleLength} days`}</AppText>
                 {cycle.flags.map((flag) => (
                   <AppText key={flag.type} variant="caption" color="danger">
                     {flag.message}
@@ -180,9 +180,9 @@ export function InsightsScreen() {
       </Card>
 
       <AppText variant="caption" color="muted">
-        Insights are estimates for informational purposes only—not medical advice or
+        Insights are estimates for informational purposes only. They are not medical advice or
         contraception.
       </AppText>
-    </Screen>
+    </PrimaryScreen>
   );
 }

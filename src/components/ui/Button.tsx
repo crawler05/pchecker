@@ -46,6 +46,7 @@ export function Button({
 
   return (
     <Pressable
+      accessible
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={{ disabled }}

@@ -46,7 +46,7 @@ export function OnboardingScreen() {
 
   return (
     <Screen>
-      <AppText variant="display">Welcome to Pchecker</AppText>
+      <AppText variant="display">Welcome to Cadence</AppText>
       <AppText variant="body" color="muted">
         A calm, local-first period and cycle tracker for Android.
       </AppText>
@@ -90,7 +90,7 @@ export function OnboardingScreen() {
 
       {error ? <AppText color="danger">{error}</AppText> : null}
       <Button
-        title={isSaving ? 'Saving…' : 'Save and continue'}
+        title={isSaving ? 'Saving' : 'Save and continue'}
         onPress={() => void finishOnboarding()}
         disabled={isSaving}
       />

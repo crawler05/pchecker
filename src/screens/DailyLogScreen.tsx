@@ -254,7 +254,7 @@ export function DailyLogScreen({ route, navigation }: DailyLogScreenProps) {
 
       {error ? <AppText color="danger">{error}</AppText> : null}
       <Button
-        title={isSaving ? 'Saving…' : 'Save log'}
+        title={isSaving ? 'Saving' : 'Save log'}
         onPress={() => void save()}
         disabled={isSaving}
       />

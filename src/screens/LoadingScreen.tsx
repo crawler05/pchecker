@@ -20,7 +20,7 @@ export function LoadingScreen() {
       >
         <ActivityIndicator size="large" color={tokens.colors.primary} />
         <AppText variant="body" color="muted">
-          Loading your local data…
+          Loading your local data
         </AppText>
       </View>
     </SafeAreaView>

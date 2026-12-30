@@ -164,11 +164,11 @@ export async function shareBackup(
       ? await exportJsonBackup(repository)
       : await exportCsvBackup(repository);
   const extension = format === 'json' ? 'json' : 'csv';
-  const fileUri = `${directory}pchecker-backup-${Date.now()}.${extension}`;
+  const fileUri = `${directory}cadence-backup-${Date.now()}.${extension}`;
   await FileSystem.writeAsStringAsync(fileUri, content);
   await Sharing.shareAsync(fileUri, {
     mimeType: format === 'json' ? 'application/json' : 'text/csv',
-    dialogTitle: 'Export Pchecker backup',
+    dialogTitle: 'Export Cadence backup',
   });
   return fileUri;
 }

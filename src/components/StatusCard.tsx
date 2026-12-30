@@ -45,7 +45,8 @@ export function StatusCard({ prediction, onOpenLog }: StatusCardProps) {
         style={{ marginTop: tokens.spacing.lg }}
       />
       <AppText variant="caption" color="muted" style={{ marginTop: tokens.spacing.md }}>
-        Estimates are informational only—not medical advice or contraception.
+        Estimates are informational only. They are not medical advice or
+        contraception.
       </AppText>
     </Card>
   );
