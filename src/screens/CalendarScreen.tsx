@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { CalendarDayCell } from '../components/CalendarDayCell';
 import { PrimaryScreen } from '../components/PrimaryScreen';
-import { AppText, Button, Card } from '../components/ui';
+import { AppText, Button, Card, Chip } from '../components/ui';
 import { FLOW_OPTIONS } from '../constants/logOptions';
 import {
   addCalendarDays,
@@ -14,22 +15,30 @@ import type { RootStackParamList } from '../navigation/types';
 import { useCycleStoreContext } from '../state/CycleStoreProvider';
 import { useTheme } from '../theme/ThemeProvider';
 import {
-  formatCalendarDateLong,
   formatMonthTitle,
+  formatWeekRange,
 } from '../utils/dateFormat';
 import { buildMonthGrid, shiftCalendarMonth } from '../utils/monthGrid';
+import {
+  buildWeekGrid,
+  getWeekStart,
+  shiftCalendarWeek,
+} from '../utils/weekGrid';
 
 const WEEKDAY_LABELS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+type CalendarView = 'month' | 'week';
 
 export function CalendarScreen() {
   const { tokens } = useTheme();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { logs, today, prediction } = useCycleStoreContext();
-  const [visibleMonth, setVisibleMonth] = useState(
-    () => `${today.slice(0, 7)}-01`,
-  );
+  const [view, setView] = useState<CalendarView>('month');
+  const [visibleDate, setVisibleDate] = useState(today);
+  const visibleMonth = `${visibleDate.slice(0, 7)}-01`;
+  const visibleWeekStart = getWeekStart(visibleDate);
   const cells = useMemo(() => buildMonthGrid(visibleMonth), [visibleMonth]);
+  const weekDays = useMemo(() => buildWeekGrid(visibleDate), [visibleDate]);
   const logsByDate = useMemo(
     () => new Map(logs.map((log) => [log.date, log])),
     [logs],
@@ -40,9 +49,7 @@ export function CalendarScreen() {
       return dates;
     }
     for (let index = 0; index < prediction.predictedPeriodLength; index += 1) {
-      dates.add(
-        addCalendarDays(prediction.predictedNextPeriodStart, index),
-      );
+      dates.add(addCalendarDays(prediction.predictedNextPeriodStart, index));
     }
     return dates;
   }, [prediction.predictedNextPeriodStart, prediction.predictedPeriodLength]);
@@ -65,8 +72,48 @@ export function CalendarScreen() {
   const openDay = (date: CalendarDate) =>
     navigation.navigate('DailyLog', { date });
 
+  const changePeriod = (delta: number) => {
+    if (view === 'week') {
+      setVisibleDate((date) => shiftCalendarWeek(date, delta));
+      return;
+    }
+    setVisibleDate((date) => shiftCalendarMonth(date, delta));
+  };
+
+  const renderDay = (date: CalendarDate, large: boolean) => (
+    <CalendarDayCell
+      date={date}
+      log={logsByDate.get(date)}
+      isPredicted={predictedDates.has(date)}
+      isFertile={fertileDates.has(date)}
+      isOvulation={prediction.ovulationDate === date}
+      isToday={date === today}
+      large={large}
+      onPress={openDay}
+    />
+  );
+
   return (
     <PrimaryScreen title="Calendar">
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'center',
+          gap: tokens.spacing.sm,
+        }}
+      >
+        <Chip
+          label="Month"
+          selected={view === 'month'}
+          onPress={() => setView('month')}
+        />
+        <Chip
+          label="Week"
+          selected={view === 'week'}
+          onPress={() => setView('week')}
+        />
+      </View>
+
       <View
         style={{
           flexDirection: 'row',
@@ -78,135 +125,77 @@ export function CalendarScreen() {
         <Button
           title="Previous"
           variant="secondary"
-          accessibilityLabel="Previous month"
-          onPress={() => setVisibleMonth((month) => shiftCalendarMonth(month, -1))}
+          accessibilityLabel={view === 'week' ? 'Previous week' : 'Previous month'}
+          onPress={() => changePeriod(-1)}
         />
-        <AppText variant="headline">{formatMonthTitle(visibleMonth)}</AppText>
+        <AppText variant="headline">
+          {view === 'week'
+            ? formatWeekRange(visibleWeekStart)
+            : formatMonthTitle(visibleMonth)}
+        </AppText>
         <Button
           title="Next"
           variant="secondary"
-          accessibilityLabel="Next month"
-          onPress={() => setVisibleMonth((month) => shiftCalendarMonth(month, 1))}
+          accessibilityLabel={view === 'week' ? 'Next week' : 'Next month'}
+          onPress={() => changePeriod(1)}
         />
       </View>
 
-      <Card padded={false} style={{ padding: tokens.spacing.sm }}>
-        <View style={{ flexDirection: 'row', marginBottom: tokens.spacing.xs }}>
-          {WEEKDAY_LABELS.map((label) => (
-            <AppText
-              key={label}
-              variant="caption"
-              color="muted"
-              style={{ width: '14.2857%', textAlign: 'center' }}
-            >
-              {label}
-            </AppText>
-          ))}
-        </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-          {cells.map((date, index) => {
-            if (!date) {
-              return (
-                <View
-                  key={`blank-${index}`}
-                  style={{ width: '14.2857%', minHeight: 58 }}
-                />
-              );
-            }
-
-            const log = logsByDate.get(date);
-            const flow = log?.flowIntensity ?? 'none';
-            const isPredicted = predictedDates.has(date);
-            const isFertile = fertileDates.has(date);
-            const isOvulation = prediction.ovulationDate === date;
-            const isToday = date === today;
-            const flowLabel = FLOW_OPTIONS.find(
-              (option) => option.value === flow,
-            )?.label;
-            const accessibilityParts = [formatCalendarDateLong(date)];
-            if (log) {
-              accessibilityParts.push(`Flow: ${flowLabel}`);
-            }
-            if (isPredicted) {
-              accessibilityParts.push('Predicted period');
-            }
-            if (isFertile) {
-              accessibilityParts.push('Estimated fertile window');
-            }
-            if (isOvulation) {
-              accessibilityParts.push('Estimated ovulation');
-            }
-
-            return (
-              <View key={date} style={{ width: '14.2857%', padding: 2 }}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={accessibilityParts.join('. ')}
-                  onPress={() => openDay(date)}
-                  style={({ pressed }) => ({
-                    minHeight: 54,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    padding: tokens.spacing.xs,
-                    borderRadius: tokens.radii.md,
-                    borderWidth: isToday || isOvulation ? 2 : 1,
-                    borderColor: isOvulation
-                      ? tokens.colors.ovulation
-                      : isToday
-                        ? tokens.colors.primary
-                        : tokens.colors.border,
-                    backgroundColor: isFertile
-                      ? tokens.colors.surfaceMuted
-                      : tokens.colors.surface,
-                    opacity: pressed ? 0.7 : 1,
-                  })}
-                >
-                  <AppText variant="caption">{Number(date.slice(-2))}</AppText>
+      {view === 'month' ? (
+        <Card padded={false} style={{ padding: tokens.spacing.sm }}>
+          <View style={{ flexDirection: 'row', marginBottom: tokens.spacing.xs }}>
+            {WEEKDAY_LABELS.map((label) => (
+              <AppText
+                key={label}
+                variant="caption"
+                color="muted"
+                style={{ width: '14.2857%', textAlign: 'center' }}
+              >
+                {label}
+              </AppText>
+            ))}
+          </View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+            {cells.map((date, index) => {
+              if (!date) {
+                return (
                   <View
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 3,
-                      marginTop: tokens.spacing.xs,
-                    }}
-                  >
-                    {flow !== 'none' ? (
-                      <View
-                        style={{
-                          width: 8,
-                          height: 8,
-                          borderRadius: 4,
-                          backgroundColor: tokens.colors.flow[flow],
-                        }}
-                      />
-                    ) : null}
-                    {isPredicted ? (
-                      <View
-                        style={{
-                          width: 8,
-                          height: 8,
-                          borderRadius: 4,
-                          backgroundColor: tokens.colors.predicted,
-                        }}
-                      />
-                    ) : null}
-                    {isFertile ? (
-                      <View
-                        style={{
-                          width: 8,
-                          height: 8,
-                          borderRadius: 4,
-                          backgroundColor: tokens.colors.fertile,
-                        }}
-                      />
-                    ) : null}
-                  </View>
-                </Pressable>
+                    key={`blank-${index}`}
+                    style={{ width: '14.2857%', minHeight: 58 }}
+                  />
+                );
+              }
+              return (
+                <View key={date} style={{ width: '14.2857%', padding: 2 }}>
+                  {renderDay(date, false)}
+                </View>
+              );
+            })}
+          </View>
+        </Card>
+      ) : (
+        <Card padded={false} style={{ padding: tokens.spacing.sm }}>
+          <View style={{ flexDirection: 'row', marginBottom: tokens.spacing.xs }}>
+            {WEEKDAY_LABELS.map((label) => (
+              <AppText
+                key={label}
+                variant="caption"
+                color="muted"
+                style={{ flex: 1, textAlign: 'center' }}
+              >
+                {label}
+              </AppText>
+            ))}
+          </View>
+          <View style={{ flexDirection: 'row' }}>
+            {weekDays.map((date) => (
+              <View key={date} style={{ flex: 1, padding: 2 }}>
+                {renderDay(date, true)}
               </View>
-            );
-          })}
-        </View>
-      </Card>
+            ))}
+          </View>
+        </Card>
+      )}
 
       <Card>
         <AppText variant="headline">Legend</AppText>
