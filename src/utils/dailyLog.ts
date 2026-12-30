@@ -15,6 +15,13 @@ export function createEmptyDailyLog(date: CalendarDate): DailyLog {
   };
 }
 
+export function createManualCycleStartLog(date: CalendarDate): DailyLog {
+  return {
+    ...createEmptyDailyLog(date),
+    manualCycleStart: true,
+  };
+}
+
 export function toggleItem<T>(items: readonly T[], item: T): T[] {
   return items.includes(item)
     ? items.filter((existing) => existing !== item)
