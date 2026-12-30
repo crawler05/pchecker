@@ -1,4 +1,5 @@
 import appJson from '../../app.json';
+import { BrandMark } from '../components/BrandMark';
 import { PrimaryScreen } from '../components/PrimaryScreen';
 import { AppText, Card } from '../components/ui';
 import { useTheme } from '../theme/ThemeProvider';
@@ -14,6 +15,10 @@ export function AboutScreen() {
         accessibilityRole="text"
         accessibilityLabel="App identity"
       >
+        <BrandMark
+          size={96}
+          style={{ marginBottom: tokens.spacing.sm }}
+        />
         <AppText
           variant="title"
           accessibilityRole="header"

@@ -42,14 +42,14 @@ export function StatusCard({ prediction, onOpenLog }: StatusCardProps) {
       <Button
         title="Open daily log"
         onPress={onOpenLog}
-        textColor="#121218"
+        textColor={tokens.colors.primaryText}
         textStyle={{ fontWeight: '700' }}
         style={{
           marginTop: tokens.spacing.lg,
           alignSelf: 'stretch',
           minHeight: 52,
-          backgroundColor: '#C4B5FD',
-          borderColor: '#C4B5FD',
+          backgroundColor: tokens.colors.primary,
+          borderColor: tokens.colors.primary,
           borderRadius: tokens.radii.pill,
         }}
       />

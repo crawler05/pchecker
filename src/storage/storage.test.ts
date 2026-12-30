@@ -3,14 +3,18 @@ jest.mock('@react-native-async-storage/async-storage', () =>
     '@react-native-async-storage/async-storage/jest/async-storage-mock',
   ),
 );
+jest.mock('expo-sqlite', () => jest.requireActual('../test/expoSqliteMock'));
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DEFAULT_APP_SETTINGS } from '../domain/types';
 import type { AppSettings, DailyLog } from '../domain/types';
 import {
   cycleDataRepository,
+  validateAppSettings,
   validateDailyLog,
   validateDailyLogs,
 } from './storage';
+import { getSettingsValue } from './sqliteSettings';
 
 function makeLog(
   date: string,
@@ -76,9 +80,36 @@ describe('cycleDataRepository', () => {
 
   it('provides default settings and persists updates', async () => {
     expect(await cycleDataRepository.getSettings()).toEqual(DEFAULT_APP_SETTINGS);
-    const settings = makeSettings();
+    expect(await getSettingsValue('theme')).toBe('rose');
+    const settings = { ...makeSettings(), theme: 'rose' as const };
     await cycleDataRepository.saveSettings(settings);
     expect(await cycleDataRepository.getSettings()).toEqual(settings);
+    expect(await getSettingsValue('theme')).toBe('rose');
+  });
+
+  it('migrates legacy AsyncStorage settings into SQLite', async () => {
+    const legacySettings = {
+      baselineCycleLength: 31,
+      baselinePeriodLength: 6,
+      mergeGapDays: 2,
+      themeMode: 'dark',
+      onboardingCompleted: true,
+      appLockEnabled: false,
+      notifications: { ...DEFAULT_APP_SETTINGS.notifications },
+    };
+    await AsyncStorage.setItem(
+      'pchecker.settings.v1',
+      JSON.stringify(legacySettings),
+    );
+
+    expect(await cycleDataRepository.getSettings()).toEqual({
+      ...DEFAULT_APP_SETTINGS,
+      baselineCycleLength: 31,
+      baselinePeriodLength: 6,
+      onboardingCompleted: true,
+      theme: 'rose',
+    });
+    expect(await AsyncStorage.getItem('pchecker.settings.v1')).toBeNull();
   });
 
   it('replaces logs and settings together and clears local data', async () => {
@@ -100,5 +131,17 @@ describe('storage validation', () => {
       'valid YYYY-MM-DD',
     );
     expect(() => validateDailyLogs([log, log])).toThrow('duplicate date');
+  });
+
+  it('accepts legacy themeMode and rejects unknown themes', () => {
+    const legacySettings = {
+      ...makeSettings(),
+      themeMode: 'system',
+    };
+    delete (legacySettings as Partial<AppSettings>).theme;
+    expect(validateAppSettings(legacySettings).theme).toBe('rose');
+    expect(() =>
+      validateAppSettings({ ...makeSettings(), theme: 'blue' }),
+    ).toThrow('settings.theme is not supported');
   });
 });

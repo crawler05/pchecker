@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppNavigator } from './src/navigation/AppNavigator';
@@ -9,6 +10,7 @@ import {
   useCycleStoreContext,
 } from './src/state/CycleStoreProvider';
 import { ThemeProvider, useTheme } from './src/theme/ThemeProvider';
+import type { ThemeId } from './src/theme/themes';
 
 function ThemedContent({
   isLoading,
@@ -36,9 +38,19 @@ function ThemedContent({
 }
 
 function AppContent() {
-  const { settings, isLoading } = useCycleStoreContext();
+  const { settings, isLoading, updateSettings } = useCycleStoreContext();
+  const handleThemeChange = useCallback(
+    async (theme: ThemeId) => {
+      await updateSettings({ ...settings, theme }, { showLoading: false });
+    },
+    [settings, updateSettings],
+  );
+
   return (
-    <ThemeProvider mode={settings.themeMode}>
+    <ThemeProvider
+      theme={isLoading ? undefined : settings.theme}
+      onThemeChange={handleThemeChange}
+    >
       <AppLockGate>
         <ThemedContent
           isLoading={isLoading}

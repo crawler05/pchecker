@@ -3,6 +3,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
     '@react-native-async-storage/async-storage/jest/async-storage-mock',
   ),
 );
+jest.mock('expo-sqlite', () => jest.requireActual('../test/expoSqliteMock'));
 jest.mock('react-native', () => ({
   Platform: { OS: 'android' },
 }));

@@ -14,6 +14,14 @@ import type {
   FlowIntensity,
   NotificationSettings,
 } from '../domain/types';
+import { DEFAULT_THEME, isThemeId } from '../theme/themes';
+import type { ThemeId } from '../theme/themes';
+import {
+  clearSettingsRows,
+  listSettingsRows,
+  replaceSettingsRows,
+} from './sqliteSettings';
+import type { SettingsRow } from './sqliteSettings';
 
 const LOGS_STORAGE_KEY = 'pchecker.logs.v1';
 const SETTINGS_STORAGE_KEY = 'pchecker.settings.v1';
@@ -223,15 +231,24 @@ export function validateNotificationSettings(
 
 export function validateAppSettings(value: unknown): AppSettings {
   const record = requireRecord(value, 'settings');
-  const themeMode = record.themeMode;
+  const legacyThemeMode = record.themeMode;
   if (
-    themeMode !== undefined &&
-    themeMode !== 'system' &&
-    themeMode !== 'light' &&
-    themeMode !== 'dark'
+    legacyThemeMode !== undefined &&
+    legacyThemeMode !== 'system' &&
+    legacyThemeMode !== 'light' &&
+    legacyThemeMode !== 'dark'
   ) {
     throw new Error('settings.themeMode is not supported.');
   }
+
+  let theme: ThemeId = DEFAULT_THEME;
+  if (record.theme !== undefined) {
+    if (!isThemeId(record.theme)) {
+      throw new Error('settings.theme is not supported.');
+    }
+    theme = record.theme;
+  }
+
   return {
     baselineCycleLength: requirePositiveInteger(
       record,
@@ -248,7 +265,7 @@ export function validateAppSettings(value: unknown): AppSettings {
       'mergeGapDays',
       'settings',
     ),
-    themeMode: themeMode ?? 'system',
+    theme,
     onboardingCompleted: requireOptionalBoolean(
       record,
       'onboardingCompleted',
@@ -266,7 +283,79 @@ function defaultAppSettings(): AppSettings {
   };
 }
 
+function serializeSettings(settings: AppSettings): SettingsRow[] {
+  const validated = validateAppSettings(settings);
+  return [
+    {
+      key: 'baselineCycleLength',
+      value: String(validated.baselineCycleLength),
+    },
+    {
+      key: 'baselinePeriodLength',
+      value: String(validated.baselinePeriodLength),
+    },
+    { key: 'mergeGapDays', value: String(validated.mergeGapDays) },
+    { key: 'theme', value: validated.theme },
+    {
+      key: 'onboardingCompleted',
+      value: String(validated.onboardingCompleted),
+    },
+    { key: 'appLockEnabled', value: String(validated.appLockEnabled) },
+    { key: 'notifications', value: JSON.stringify(validated.notifications) },
+  ];
+}
+
+function parseSettingsRows(rows: ReadonlyArray<SettingsRow>): AppSettings {
+  const defaults = defaultAppSettings();
+  const record: Record<string, unknown> = {
+    ...defaults,
+    notifications: { ...defaults.notifications },
+  };
+
+  for (const row of rows) {
+    switch (row.key) {
+      case 'baselineCycleLength':
+      case 'baselinePeriodLength':
+      case 'mergeGapDays': {
+        const value = Number(row.value);
+        if (row.value.trim() === '' || !Number.isFinite(value)) {
+          throw new Error(`Stored setting ${row.key} is invalid.`);
+        }
+        record[row.key] = value;
+        break;
+      }
+      case 'onboardingCompleted':
+      case 'appLockEnabled': {
+        if (row.value !== 'true' && row.value !== 'false') {
+          throw new Error(`Stored setting ${row.key} is invalid.`);
+        }
+        record[row.key] = row.value === 'true';
+        break;
+      }
+      case 'theme':
+        record.theme = row.value;
+        break;
+      case 'notifications':
+        try {
+          record.notifications = JSON.parse(row.value);
+        } catch {
+          throw new Error('Stored setting notifications is invalid.');
+        }
+        break;
+      default:
+        break;
+    }
+  }
+
+  try {
+    return validateAppSettings(record);
+  } catch (error) {
+    throw new Error(`Stored settings are invalid: ${errorMessage(error)}`);
+  }
+}
+
 let mutationQueue: Promise<void> = Promise.resolve();
+let settingsInitialization: Promise<void> | null = null;
 
 function enqueueMutation<T>(operation: () => Promise<T>): Promise<T> {
   const result = mutationQueue.then(operation, operation);
@@ -294,21 +383,49 @@ async function writeLogsUnlocked(logs: DailyLog[]): Promise<void> {
   await AsyncStorage.setItem(LOGS_STORAGE_KEY, JSON.stringify(validated));
 }
 
-async function readSettingsUnlocked(): Promise<AppSettings> {
+async function initializeSettingsStorage(): Promise<void> {
+  const rows = await listSettingsRows();
+  if (rows.length > 0) {
+    return;
+  }
+
   const raw = await AsyncStorage.getItem(SETTINGS_STORAGE_KEY);
   if (raw === null) {
-    return defaultAppSettings();
+    await replaceSettingsRows(serializeSettings(defaultAppSettings()));
+    return;
   }
+
   try {
-    return validateAppSettings(JSON.parse(raw));
+    const migrated = validateAppSettings(JSON.parse(raw));
+    await replaceSettingsRows(serializeSettings(migrated));
+    await AsyncStorage.removeItem(SETTINGS_STORAGE_KEY);
   } catch (error) {
     throw new Error(`Stored settings are invalid: ${errorMessage(error)}`);
   }
 }
 
+function ensureSettingsInitialized(): Promise<void> {
+  if (!settingsInitialization) {
+    settingsInitialization = initializeSettingsStorage().catch((error: unknown) => {
+      settingsInitialization = null;
+      throw error;
+    });
+  }
+  return settingsInitialization;
+}
+
+async function readSettingsUnlocked(): Promise<AppSettings> {
+  const rows = await listSettingsRows();
+  if (rows.length === 0) {
+    const defaults = defaultAppSettings();
+    await replaceSettingsRows(serializeSettings(defaults));
+    return defaults;
+  }
+  return parseSettingsRows(rows);
+}
+
 async function writeSettingsUnlocked(settings: AppSettings): Promise<void> {
-  const validated = validateAppSettings(settings);
-  await AsyncStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(validated));
+  await replaceSettingsRows(serializeSettings(settings));
 }
 
 export const cycleDataRepository: CycleDataRepository = {
@@ -349,23 +466,30 @@ export const cycleDataRepository: CycleDataRepository = {
     const validatedSettings = validateAppSettings(settings);
     return enqueueMutation(async () => {
       await writeLogsUnlocked(validatedLogs);
+      await ensureSettingsInitialized();
       await writeSettingsUnlocked(validatedSettings);
     });
   },
 
   async getSettings() {
     await mutationQueue;
+    await ensureSettingsInitialized();
     return readSettingsUnlocked();
   },
 
   saveSettings(settings) {
     const validated = validateAppSettings(settings);
-    return enqueueMutation(() =>
-      AsyncStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(validated)),
-    );
+    return enqueueMutation(async () => {
+      await ensureSettingsInitialized();
+      await writeSettingsUnlocked(validated);
+    });
   },
 
   clear() {
-    return enqueueMutation(() => AsyncStorage.clear());
+    return enqueueMutation(async () => {
+      settingsInitialization = null;
+      await AsyncStorage.clear();
+      await clearSettingsRows();
+    });
   },
 };

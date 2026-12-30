@@ -3,6 +3,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
     '@react-native-async-storage/async-storage/jest/async-storage-mock',
   ),
 );
+jest.mock('expo-sqlite', () => jest.requireActual('../test/expoSqliteMock'));
 jest.mock('expo-file-system', () => ({
   cacheDirectory: 'file:///cache/',
   writeAsStringAsync: jest.fn(async () => undefined),
@@ -162,6 +163,18 @@ describe('backup', () => {
       '2024-02-01',
     ]);
     expect(await cycleDataRepository.getSettings()).toEqual(settings);
+  });
+
+  it('accepts legacy settings with themeMode in JSON backups', () => {
+    const backup = JSON.parse(
+      createJsonBackup([makeLog('2024-01-01', 'light')], makeSettings()),
+    );
+    delete backup.settings.theme;
+    backup.settings.themeMode = 'dark';
+
+    expect(parseJsonBackup(JSON.stringify(backup)).settings.theme).toBe(
+      'rose',
+    );
   });
 
   it('rejects malformed JSON, unsupported versions, and invalid logs', () => {

@@ -5,18 +5,18 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/icon-pink.png",
     "splash": {
-      "image": "./assets/logo-transparent.png",
+      "image": "./assets/logo-pink.png",
       "resizeMode": "contain",
-      "backgroundColor": "#121218"
+      "backgroundColor": "#141012"
     },
     "android": {
       "package": "com.crawler05.pchecker",
-      "backgroundColor": "#121218",
+      "backgroundColor": "#141012",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/logo-transparent.png",
-        "backgroundColor": "#121218"
+        "foregroundImage": "./assets/icon-pink.png",
+        "backgroundColor": "#141012"
       },
       "permissions": [
         "android.permission.USE_BIOMETRIC",
@@ -40,7 +40,8 @@
         }
       ],
       "expo-asset",
-      "expo-font"
+      "expo-font",
+      "expo-sqlite"
     ]
   }
 }

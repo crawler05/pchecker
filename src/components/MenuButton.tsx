@@ -1,9 +1,11 @@
 import { Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigationDrawer } from '../navigation/NavigationDrawerContext';
+import { useTheme } from '../theme/ThemeProvider';
 
 export function MenuButton() {
   const { openDrawer } = useNavigationDrawer();
+  const { tokens } = useTheme();
 
   return (
     <Pressable
@@ -16,13 +18,13 @@ export function MenuButton() {
         width: 40,
         height: 40,
         borderRadius: 12,
-        backgroundColor: '#1C1C24',
+        backgroundColor: tokens.colors.surfaceMuted,
         alignItems: 'center',
         justifyContent: 'center',
         opacity: pressed ? 0.7 : 1,
       })}
     >
-      <Ionicons name="menu-outline" size={24} color="#E8E8F0" />
+      <Ionicons name="menu-outline" size={24} color={tokens.colors.text} />
     </Pressable>
   );
 }
