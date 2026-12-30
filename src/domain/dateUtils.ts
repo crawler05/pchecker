@@ -177,3 +177,7 @@ export function getLocalCalendarDate(date: Date = new Date()): CalendarDate {
     day: date.getDate(),
   });
 }
+
+export function getMondayBasedWeekday(value: CalendarDate): number {
+  return ((calendarDateToDayNumber(value) + 3) % 7 + 7) % 7;
+}

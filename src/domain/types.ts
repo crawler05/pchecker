@@ -55,12 +55,18 @@ export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
   lateCheckInEnabled: true,
 };
 
+export type ThemeMode = 'system' | 'light' | 'dark';
+
 export interface AppSettings extends CycleEngineSettings {
+  themeMode: ThemeMode;
+  onboardingCompleted: boolean;
   notifications: NotificationSettings;
 }
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   ...DEFAULT_CYCLE_ENGINE_SETTINGS,
+  themeMode: 'system',
+  onboardingCompleted: false,
   notifications: DEFAULT_NOTIFICATION_SETTINGS,
 };
 

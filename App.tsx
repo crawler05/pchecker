@@ -1,20 +1,57 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StatusBar } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AppNavigator } from './src/navigation/AppNavigator';
+import { LoadingScreen } from './src/screens/LoadingScreen';
+import { OnboardingScreen } from './src/screens/OnboardingScreen';
+import {
+  CycleStoreProvider,
+  useCycleStoreContext,
+} from './src/state/CycleStoreProvider';
+import { ThemeProvider, useTheme } from './src/theme/ThemeProvider';
 
-export default function App() {
+function ThemedContent({
+  isLoading,
+  onboardingCompleted,
+}: {
+  isLoading: boolean;
+  onboardingCompleted: boolean;
+}) {
+  const { tokens, mode } = useTheme();
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Pchecker</Text>
-    </View>
+    <>
+      <StatusBar
+        barStyle={mode === 'dark' ? 'light-content' : 'dark-content'}
+        backgroundColor={tokens.colors.background}
+      />
+      {isLoading ? (
+        <LoadingScreen />
+      ) : onboardingCompleted ? (
+        <AppNavigator />
+      ) : (
+        <OnboardingScreen />
+      )}
+    </>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    fontSize: 24,
-  },
-});
+function AppContent() {
+  const { settings, isLoading } = useCycleStoreContext();
+  return (
+    <ThemeProvider mode={settings.themeMode}>
+      <ThemedContent
+        isLoading={isLoading}
+        onboardingCompleted={settings.onboardingCompleted}
+      />
+    </ThemeProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <CycleStoreProvider>
+        <AppContent />
+      </CycleStoreProvider>
+    </SafeAreaProvider>
+  );
+}

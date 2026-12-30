@@ -223,6 +223,15 @@ export function validateNotificationSettings(
 
 export function validateAppSettings(value: unknown): AppSettings {
   const record = requireRecord(value, 'settings');
+  const themeMode = record.themeMode;
+  if (
+    themeMode !== undefined &&
+    themeMode !== 'system' &&
+    themeMode !== 'light' &&
+    themeMode !== 'dark'
+  ) {
+    throw new Error('settings.themeMode is not supported.');
+  }
   return {
     baselineCycleLength: requirePositiveInteger(
       record,
@@ -237,6 +246,12 @@ export function validateAppSettings(value: unknown): AppSettings {
     mergeGapDays: requireNonNegativeInteger(
       record,
       'mergeGapDays',
+      'settings',
+    ),
+    themeMode: themeMode ?? 'system',
+    onboardingCompleted: requireOptionalBoolean(
+      record,
+      'onboardingCompleted',
       'settings',
     ),
     notifications: validateNotificationSettings(record.notifications),
