@@ -166,3 +166,14 @@ export function maxCalendarDate(
 ): CalendarDate {
   return compareCalendarDates(left, right) >= 0 ? left : right;
 }
+
+export function getLocalCalendarDate(date: Date = new Date()): CalendarDate {
+  if (Number.isNaN(date.getTime())) {
+    throw new Error('Cannot derive a calendar date from an invalid Date.');
+  }
+  return formatCalendarDate({
+    year: date.getFullYear(),
+    month: date.getMonth() + 1,
+    day: date.getDate(),
+  });
+}

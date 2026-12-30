@@ -41,6 +41,29 @@ export const DEFAULT_CYCLE_ENGINE_SETTINGS: CycleEngineSettings = {
   mergeGapDays: 2,
 };
 
+export interface NotificationSettings {
+  upcomingPeriodEnabled: boolean;
+  upcomingPeriodDaysBefore: number;
+  fertileWindowEnabled: boolean;
+  lateCheckInEnabled: boolean;
+}
+
+export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
+  upcomingPeriodEnabled: true,
+  upcomingPeriodDaysBefore: 1,
+  fertileWindowEnabled: false,
+  lateCheckInEnabled: true,
+};
+
+export interface AppSettings extends CycleEngineSettings {
+  notifications: NotificationSettings;
+}
+
+export const DEFAULT_APP_SETTINGS: AppSettings = {
+  ...DEFAULT_CYCLE_ENGINE_SETTINGS,
+  notifications: DEFAULT_NOTIFICATION_SETTINGS,
+};
+
 export type CyclePhase =
   | 'menstrual'
   | 'follicular'
