@@ -1,0 +1,104 @@
+jest.mock('@react-native-async-storage/async-storage', () =>
+  jest.requireActual(
+    '@react-native-async-storage/async-storage/jest/async-storage-mock',
+  ),
+);
+
+import { DEFAULT_APP_SETTINGS } from '../domain/types';
+import type { AppSettings, DailyLog } from '../domain/types';
+import {
+  cycleDataRepository,
+  validateDailyLog,
+  validateDailyLogs,
+} from './storage';
+
+function makeLog(
+  date: string,
+  flowIntensity: DailyLog['flowIntensity'] = 'none',
+): DailyLog {
+  return {
+    date,
+    flowIntensity,
+    symptoms: [],
+    moods: [],
+    discharge: null,
+    energyLevel: null,
+    intimacy: null,
+    notes: '',
+    manualCycleStart: false,
+    manualPeriodEnd: false,
+  };
+}
+
+function makeSettings(): AppSettings {
+  return {
+    ...DEFAULT_APP_SETTINGS,
+    baselineCycleLength: 30,
+    notifications: {
+      ...DEFAULT_APP_SETTINGS.notifications,
+      upcomingPeriodDaysBefore: 3,
+    },
+  };
+}
+
+describe('cycleDataRepository', () => {
+  beforeEach(async () => {
+    await cycleDataRepository.clear();
+  });
+
+  it('sorts, updates, retrieves, and deletes daily logs', async () => {
+    const earlier = makeLog('2024-01-01', 'light');
+    const later = makeLog('2024-01-02', 'medium');
+    await cycleDataRepository.saveLog(later);
+    await cycleDataRepository.saveLog(earlier);
+
+    expect((await cycleDataRepository.listLogs()).map((log) => log.date)).toEqual([
+      '2024-01-01',
+      '2024-01-02',
+    ]);
+
+    await cycleDataRepository.saveLog({
+      ...earlier,
+      flowIntensity: 'heavy',
+      notes: 'updated',
+    });
+    expect(await cycleDataRepository.getLog(earlier.date)).toMatchObject({
+      flowIntensity: 'heavy',
+      notes: 'updated',
+    });
+    expect(await cycleDataRepository.listLogs()).toHaveLength(2);
+
+    await cycleDataRepository.deleteLog(later.date);
+    expect((await cycleDataRepository.listLogs()).map((log) => log.date)).toEqual([
+      '2024-01-01',
+    ]);
+  });
+
+  it('provides default settings and persists updates', async () => {
+    expect(await cycleDataRepository.getSettings()).toEqual(DEFAULT_APP_SETTINGS);
+    const settings = makeSettings();
+    await cycleDataRepository.saveSettings(settings);
+    expect(await cycleDataRepository.getSettings()).toEqual(settings);
+  });
+
+  it('replaces logs and settings together and clears local data', async () => {
+    const settings = makeSettings();
+    await cycleDataRepository.replaceData([makeLog('2024-01-01', 'light')], settings);
+    expect(await cycleDataRepository.listLogs()).toHaveLength(1);
+    expect(await cycleDataRepository.getSettings()).toEqual(settings);
+
+    await cycleDataRepository.clear();
+    expect(await cycleDataRepository.listLogs()).toEqual([]);
+    expect(await cycleDataRepository.getSettings()).toEqual(DEFAULT_APP_SETTINGS);
+  });
+});
+
+describe('storage validation', () => {
+  it('rejects invalid dates and duplicate log dates', () => {
+    const log = makeLog('2024-01-01', 'light');
+    expect(() => validateDailyLog({ ...log, date: '2024-02-30' })).toThrow(
+      'valid YYYY-MM-DD',
+    );
+    expect(() => validateDailyLogs([log, log])).toThrow('duplicate date');
+  });
+});
