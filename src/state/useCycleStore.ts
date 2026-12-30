@@ -30,7 +30,10 @@ export interface UseCycleStoreResult {
   refresh(): Promise<void>;
   saveLog(log: DailyLog): Promise<void>;
   deleteLog(date: CalendarDate): Promise<void>;
-  updateSettings(settings: AppSettings): Promise<void>;
+  updateSettings(
+    settings: AppSettings,
+    options?: { showLoading?: boolean },
+  ): Promise<void>;
 }
 
 function toError(error: unknown): Error {
@@ -65,8 +68,8 @@ export function useCycleStore(
     };
   }, []);
 
-  const refresh = useCallback(async () => {
-    if (mountedRef.current) {
+  const refresh = useCallback(async (showLoading = true) => {
+    if (mountedRef.current && showLoading) {
       setIsLoading(true);
       setError(null);
     }
@@ -84,7 +87,7 @@ export function useCycleStore(
         setError(toError(refreshError));
       }
     } finally {
-      if (mountedRef.current) {
+      if (mountedRef.current && showLoading) {
         setIsLoading(false);
       }
     }
@@ -159,7 +162,10 @@ export function useCycleStore(
   );
 
   const updateSettings = useCallback(
-    async (nextSettings: AppSettings) => {
+    async (
+      nextSettings: AppSettings,
+      options?: { showLoading?: boolean },
+    ) => {
       try {
         await repository.saveSettings(nextSettings);
       } catch (settingsError) {
@@ -169,7 +175,7 @@ export function useCycleStore(
         }
         throw normalized;
       }
-      await refresh();
+      await refresh(options?.showLoading ?? true);
     },
     [refresh, repository],
   );

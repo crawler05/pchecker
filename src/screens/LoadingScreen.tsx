@@ -1,10 +1,15 @@
 import { ActivityIndicator, Image, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '../components/ui';
+import { useTheme } from '../theme/ThemeProvider';
 
 export function LoadingScreen() {
+  const { tokens } = useTheme();
+
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#121218' }}>
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: tokens.colors.background }}
+    >
       <View
         style={{
           flex: 1,
@@ -22,8 +27,8 @@ export function LoadingScreen() {
           resizeMode="contain"
           style={{ width: 160, height: 160 }}
         />
-        <ActivityIndicator size="large" color="#C4B5FD" />
-        <AppText variant="body" style={{ color: '#A7A7B3' }}>
+        <ActivityIndicator size="large" color={tokens.colors.primary} />
+        <AppText variant="body" color="muted">
           Loading your local data
         </AppText>
       </View>

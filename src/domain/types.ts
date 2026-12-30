@@ -1,3 +1,5 @@
+import type { ThemeId } from '../theme/themes';
+
 export type CalendarDate = string;
 
 export const FLOW_INTENSITIES = [
@@ -55,10 +57,8 @@ export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
   lateCheckInEnabled: true,
 };
 
-export type ThemeMode = 'system' | 'light' | 'dark';
-
 export interface AppSettings extends CycleEngineSettings {
-  themeMode: ThemeMode;
+  theme: ThemeId;
   onboardingCompleted: boolean;
   appLockEnabled: boolean;
   notifications: NotificationSettings;
@@ -66,7 +66,7 @@ export interface AppSettings extends CycleEngineSettings {
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   ...DEFAULT_CYCLE_ENGINE_SETTINGS,
-  themeMode: 'system',
+  theme: 'lavender',
   onboardingCompleted: false,
   appLockEnabled: false,
   notifications: DEFAULT_NOTIFICATION_SETTINGS,

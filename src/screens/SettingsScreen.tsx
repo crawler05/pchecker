@@ -8,8 +8,8 @@ import {
 } from '../backup/backup';
 import type { BackupFormat, BackupImportMode } from '../backup/backup';
 import { PrimaryScreen } from '../components/PrimaryScreen';
-import { AppText, Button, Card, Chip, TextField } from '../components/ui';
-import type { ThemeMode } from '../domain/types';
+import { ThemeSwatch } from '../components/ThemeSwatch';
+import { AppText, Button, Card, TextField } from '../components/ui';
 import {
   clearAppLockCredentials,
   configureAppLock,
@@ -19,6 +19,7 @@ import {
 import { useCycleStoreContext } from '../state/CycleStoreProvider';
 import { cycleDataRepository } from '../storage/storage';
 import { useTheme } from '../theme/ThemeProvider';
+import { THEME_OPTIONS } from '../theme/themes';
 
 function SettingSwitch({
   label,
@@ -64,7 +65,7 @@ function SettingSwitch({
 }
 
 export function SettingsScreen() {
-  const { tokens } = useTheme();
+  const { tokens, theme, setTheme } = useTheme();
   const { settings, updateSettings, refresh, error: storeError } =
     useCycleStoreContext();
   const [cycleLength, setCycleLength] = useState(
@@ -74,7 +75,6 @@ export function SettingsScreen() {
     String(settings.baselinePeriodLength),
   );
   const [mergeGap, setMergeGap] = useState(String(settings.mergeGapDays));
-  const [themeMode, setThemeMode] = useState<ThemeMode>(settings.themeMode);
   const [upcomingEnabled, setUpcomingEnabled] = useState(
     settings.notifications.upcomingPeriodEnabled,
   );
@@ -158,7 +158,7 @@ export function SettingsScreen() {
         baselineCycleLength: parsedCycleLength,
         baselinePeriodLength: parsedPeriodLength,
         mergeGapDays: parsedMergeGap,
-        themeMode,
+        theme,
         appLockEnabled: lockEnabled,
         notifications: {
           upcomingPeriodEnabled: upcomingEnabled,
@@ -254,6 +254,13 @@ export function SettingsScreen() {
 
       <Card>
         <AppText variant="headline">Appearance</AppText>
+        <AppText
+          variant="caption"
+          color="muted"
+          style={{ marginTop: tokens.spacing.xs }}
+        >
+          Choose a dark theme. Your selection is saved on this device.
+        </AppText>
         <View
           style={{
             flexDirection: 'row',
@@ -262,12 +269,21 @@ export function SettingsScreen() {
             marginTop: tokens.spacing.md,
           }}
         >
-          {(['system', 'light', 'dark'] as const).map((mode) => (
-            <Chip
-              key={mode}
-              label={mode === 'system' ? 'System' : mode === 'light' ? 'Light' : 'Dark'}
-              selected={themeMode === mode}
-              onPress={() => setThemeMode(mode)}
+          {THEME_OPTIONS.map((option) => (
+            <ThemeSwatch
+              key={option.id}
+              themeId={option.id}
+              label={option.label}
+              selected={theme === option.id}
+              onPress={() => {
+                void setTheme(option.id).catch((themeError: unknown) => {
+                  setError(
+                    themeError instanceof Error
+                      ? themeError.message
+                      : String(themeError),
+                  );
+                });
+              }}
             />
           ))}
         </View>
