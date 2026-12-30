@@ -1,5 +1,6 @@
-import { ActivityIndicator, Image, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { BrandMark } from '../components/BrandMark';
 import { AppText } from '../components/ui';
 import { useTheme } from '../theme/ThemeProvider';
 
@@ -19,14 +20,7 @@ export function LoadingScreen() {
           padding: 16,
         }}
       >
-        <Image
-          accessible
-          accessibilityRole="image"
-          accessibilityLabel="Cadence logo"
-          source={require('../../assets/logo-transparent.png')}
-          resizeMode="contain"
-          style={{ width: 160, height: 160 }}
-        />
+        <BrandMark />
         <ActivityIndicator size="large" color={tokens.colors.primary} />
         <AppText variant="body" color="muted">
           Loading your local data

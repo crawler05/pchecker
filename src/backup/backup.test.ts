@@ -173,7 +173,7 @@ describe('backup', () => {
     backup.settings.themeMode = 'dark';
 
     expect(parseJsonBackup(JSON.stringify(backup)).settings.theme).toBe(
-      'lavender',
+      'rose',
     );
   });
 

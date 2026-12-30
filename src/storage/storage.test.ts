@@ -80,6 +80,7 @@ describe('cycleDataRepository', () => {
 
   it('provides default settings and persists updates', async () => {
     expect(await cycleDataRepository.getSettings()).toEqual(DEFAULT_APP_SETTINGS);
+    expect(await getSettingsValue('theme')).toBe('rose');
     const settings = { ...makeSettings(), theme: 'rose' as const };
     await cycleDataRepository.saveSettings(settings);
     expect(await cycleDataRepository.getSettings()).toEqual(settings);
@@ -106,7 +107,7 @@ describe('cycleDataRepository', () => {
       baselineCycleLength: 31,
       baselinePeriodLength: 6,
       onboardingCompleted: true,
-      theme: 'lavender',
+      theme: 'rose',
     });
     expect(await AsyncStorage.getItem('pchecker.settings.v1')).toBeNull();
   });
@@ -138,7 +139,7 @@ describe('storage validation', () => {
       themeMode: 'system',
     };
     delete (legacySettings as Partial<AppSettings>).theme;
-    expect(validateAppSettings(legacySettings).theme).toBe('lavender');
+    expect(validateAppSettings(legacySettings).theme).toBe('rose');
     expect(() =>
       validateAppSettings({ ...makeSettings(), theme: 'blue' }),
     ).toThrow('settings.theme is not supported');

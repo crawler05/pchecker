@@ -14,7 +14,7 @@ import {
 } from '../storage/sqliteSettings';
 import { darkTokens } from './tokens';
 import type { ThemeTokens } from './tokens';
-import { isThemeId, themes } from './themes';
+import { DEFAULT_THEME, isThemeId, themes } from './themes';
 import type { ThemeDefinition, ThemeId } from './themes';
 
 export interface ThemeContextValue {
@@ -60,7 +60,9 @@ export function ThemeProvider({
   onThemeChange,
   children,
 }: PropsWithChildren<ThemeProviderProps>) {
-  const [activeTheme, setActiveTheme] = useState<ThemeId>(theme ?? 'lavender');
+  const [activeTheme, setActiveTheme] = useState<ThemeId>(
+    theme ?? DEFAULT_THEME,
+  );
   const selectionRef = useRef(false);
 
   useEffect(() => {

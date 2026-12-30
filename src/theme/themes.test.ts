@@ -1,6 +1,10 @@
-import { isThemeId, themes } from './themes';
+import { DEFAULT_THEME, isThemeId, themes } from './themes';
 
 describe('themes', () => {
+  it('defaults to Pink on a fresh install', () => {
+    expect(DEFAULT_THEME).toBe('rose');
+  });
+
   it('defines the Lavender, Pink, and Brown palettes', () => {
     expect(themes.lavender).toEqual({
       bg: '#101014',

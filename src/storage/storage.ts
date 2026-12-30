@@ -14,7 +14,7 @@ import type {
   FlowIntensity,
   NotificationSettings,
 } from '../domain/types';
-import { isThemeId } from '../theme/themes';
+import { DEFAULT_THEME, isThemeId } from '../theme/themes';
 import type { ThemeId } from '../theme/themes';
 import {
   clearSettingsRows,
@@ -241,7 +241,7 @@ export function validateAppSettings(value: unknown): AppSettings {
     throw new Error('settings.themeMode is not supported.');
   }
 
-  let theme: ThemeId = 'lavender';
+  let theme: ThemeId = DEFAULT_THEME;
   if (record.theme !== undefined) {
     if (!isThemeId(record.theme)) {
       throw new Error('settings.theme is not supported.');

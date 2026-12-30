@@ -1,5 +1,7 @@
 export type ThemeId = 'lavender' | 'rose' | 'cocoa';
 
+export const DEFAULT_THEME: ThemeId = 'rose';
+
 export interface ThemeDefinition {
   bg: string;
   surface: string;
@@ -48,8 +50,8 @@ export const THEME_OPTIONS: ReadonlyArray<{
   id: ThemeId;
   label: string;
 }> = [
-  { id: 'lavender', label: 'Lavender' },
   { id: 'rose', label: 'Pink' },
+  { id: 'lavender', label: 'Lavender' },
   { id: 'cocoa', label: 'Brown' },
 ];
 

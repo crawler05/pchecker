@@ -1,3 +1,4 @@
+import { DEFAULT_THEME } from '../theme/themes';
 import type { ThemeId } from '../theme/themes';
 
 export type CalendarDate = string;
@@ -66,7 +67,7 @@ export interface AppSettings extends CycleEngineSettings {
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   ...DEFAULT_CYCLE_ENGINE_SETTINGS,
-  theme: 'lavender',
+  theme: DEFAULT_THEME,
   onboardingCompleted: false,
   appLockEnabled: false,
   notifications: DEFAULT_NOTIFICATION_SETTINGS,
