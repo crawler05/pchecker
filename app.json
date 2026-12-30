@@ -39,7 +39,8 @@
           "faceIDPermission": "Use Face ID to unlock your private cycle data."
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "expo-font"
     ]
   }
 }
