@@ -42,7 +42,16 @@ export function StatusCard({ prediction, onOpenLog }: StatusCardProps) {
       <Button
         title="Open daily log"
         onPress={onOpenLog}
-        style={{ marginTop: tokens.spacing.lg }}
+        textColor="#121218"
+        textStyle={{ fontWeight: '700' }}
+        style={{
+          marginTop: tokens.spacing.lg,
+          alignSelf: 'stretch',
+          minHeight: 52,
+          backgroundColor: '#C4B5FD',
+          borderColor: '#C4B5FD',
+          borderRadius: tokens.radii.pill,
+        }}
       />
       <AppText variant="caption" color="muted" style={{ marginTop: tokens.spacing.md }}>
         Estimates are informational only. They are not medical advice or
