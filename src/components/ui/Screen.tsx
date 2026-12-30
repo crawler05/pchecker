@@ -17,7 +17,9 @@ export function Screen({
   const { tokens } = useTheme();
   const contentStyle = [
     {
-      padding: tokens.spacing.lg,
+      paddingHorizontal: tokens.spacing.lg,
+      paddingTop: tokens.spacing.lg,
+      paddingBottom: tokens.spacing.xxl,
       gap: tokens.spacing.lg,
     },
     contentContainerStyle,

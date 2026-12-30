@@ -54,7 +54,7 @@ const spacing = {
 const radii = {
   sm: 6,
   md: 10,
-  lg: 16,
+  lg: 18,
   pill: 999,
 };
 
@@ -99,14 +99,14 @@ export const lightTokens: ThemeTokens = {
 
 export const darkTokens: ThemeTokens = {
   colors: {
-    background: '#121316',
-    surface: '#1C1E22',
-    surfaceMuted: '#292C33',
-    text: '#F5F3F7',
-    textMuted: '#C2C7D0',
-    primary: '#B7A6E3',
-    primaryText: '#171321',
-    border: '#3A3D45',
+    background: '#101014',
+    surface: '#181820',
+    surfaceMuted: '#1C1C24',
+    text: '#E8E8F0',
+    textMuted: '#A7A7B3',
+    primary: '#C4B5FD',
+    primaryText: '#121218',
+    border: 'rgba(255,255,255,0.06)',
     danger: '#FF9B92',
     warning: '#FFD08A',
     success: '#8BD8AE',

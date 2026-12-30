@@ -1,5 +1,5 @@
 import { Pressable } from 'react-native';
-import type { StyleProp, ViewStyle } from 'react-native';
+import type { StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { useTheme } from '../../theme/ThemeProvider';
 import { AppText } from './AppText';
 
@@ -11,6 +11,8 @@ export interface ButtonProps {
   variant?: ButtonVariant;
   disabled?: boolean;
   accessibilityLabel?: string;
+  textColor?: string;
+  textStyle?: StyleProp<TextStyle>;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -20,6 +22,8 @@ export function Button({
   variant = 'primary',
   disabled = false,
   accessibilityLabel,
+  textColor,
+  textStyle,
   style,
 }: ButtonProps) {
   const { tokens } = useTheme();
@@ -35,7 +39,7 @@ export function Button({
       : variant === 'secondary'
         ? tokens.colors.border
         : 'transparent';
-  const textColor =
+  const textColorRole =
     variant === 'primary'
       ? 'primaryText'
       : variant === 'danger'
@@ -69,7 +73,14 @@ export function Button({
         style,
       ]}
     >
-      <AppText color={textColor} style={{ fontWeight: '600' }}>
+      <AppText
+        color={textColorRole}
+        style={[
+          { fontWeight: '600' },
+          textStyle,
+          textColor ? { color: textColor } : null,
+        ]}
+      >
         {title}
       </AppText>
     </Pressable>

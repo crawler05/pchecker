@@ -1,15 +1,14 @@
 import { View } from 'react-native';
 import type { PropsWithChildren } from 'react';
-import { useNavigationDrawer } from '../navigation/NavigationDrawerContext';
 import { useTheme } from '../theme/ThemeProvider';
-import { AppText, Button, Screen } from './ui';
+import { MenuButton } from './MenuButton';
+import { AppText, Screen } from './ui';
 
 export function PrimaryScreen({
   title,
   children,
 }: PropsWithChildren<{ title: string }>) {
   const { tokens } = useTheme();
-  const { openDrawer } = useNavigationDrawer();
 
   return (
     <Screen>
@@ -17,10 +16,10 @@ export function PrimaryScreen({
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          justifyContent: 'space-between',
           gap: tokens.spacing.md,
         }}
       >
+        <MenuButton />
         <AppText
           variant="display"
           accessibilityRole="header"
@@ -29,12 +28,6 @@ export function PrimaryScreen({
         >
           {title}
         </AppText>
-        <Button
-          title="Menu"
-          variant="secondary"
-          accessibilityLabel="Open navigation menu"
-          onPress={openDrawer}
-        />
       </View>
       {children}
     </Screen>
