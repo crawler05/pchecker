@@ -2,6 +2,7 @@ import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppNavigator } from './src/navigation/AppNavigator';
 import { LoadingScreen } from './src/screens/LoadingScreen';
+import { AppLockGate } from './src/security/AppLockGate';
 import { OnboardingScreen } from './src/screens/OnboardingScreen';
 import {
   CycleStoreProvider,
@@ -38,10 +39,12 @@ function AppContent() {
   const { settings, isLoading } = useCycleStoreContext();
   return (
     <ThemeProvider mode={settings.themeMode}>
-      <ThemedContent
-        isLoading={isLoading}
-        onboardingCompleted={settings.onboardingCompleted}
-      />
+      <AppLockGate>
+        <ThemedContent
+          isLoading={isLoading}
+          onboardingCompleted={settings.onboardingCompleted}
+        />
+      </AppLockGate>
     </ThemeProvider>
   );
 }

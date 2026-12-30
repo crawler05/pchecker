@@ -11,6 +11,7 @@ export interface TextFieldProps {
   keyboardType?: KeyboardTypeOptions;
   multiline?: boolean;
   maxLength?: number;
+  secureTextEntry?: boolean;
   style?: StyleProp<TextStyle>;
 }
 
@@ -22,6 +23,7 @@ export function TextField({
   keyboardType = 'default',
   multiline = false,
   maxLength,
+  secureTextEntry = false,
   style,
 }: TextFieldProps) {
   const { tokens } = useTheme();
@@ -39,6 +41,7 @@ export function TextField({
         keyboardType={keyboardType}
         multiline={multiline}
         maxLength={maxLength}
+        secureTextEntry={secureTextEntry}
         textAlignVertical={multiline ? 'top' : 'center'}
         style={[
           {

@@ -8,4 +8,6 @@ export type RootStackParamList = {
 export type TabParamList = {
   Home: undefined;
   Calendar: undefined;
+  Insights: undefined;
+  Settings: undefined;
 };

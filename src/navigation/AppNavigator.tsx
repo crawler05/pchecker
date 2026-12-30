@@ -8,6 +8,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { CalendarScreen } from '../screens/CalendarScreen';
 import { DailyLogScreen } from '../screens/DailyLogScreen';
 import { HomeScreen } from '../screens/HomeScreen';
+import { InsightsScreen } from '../screens/InsightsScreen';
+import { SettingsScreen } from '../screens/SettingsScreen';
 import { useTheme } from '../theme/ThemeProvider';
 import type { RootStackParamList, TabParamList } from './types';
 
@@ -31,6 +33,8 @@ function Tabs() {
     >
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Calendar" component={CalendarScreen} />
+      <Tab.Screen name="Insights" component={InsightsScreen} />
+      <Tab.Screen name="Settings" component={SettingsScreen} />
     </Tab.Navigator>
   );
 }

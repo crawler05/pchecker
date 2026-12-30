@@ -254,6 +254,7 @@ export function validateAppSettings(value: unknown): AppSettings {
       'onboardingCompleted',
       'settings',
     ),
+    appLockEnabled: requireOptionalBoolean(record, 'appLockEnabled', 'settings'),
     notifications: validateNotificationSettings(record.notifications),
   };
 }
