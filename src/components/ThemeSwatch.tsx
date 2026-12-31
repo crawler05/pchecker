@@ -44,7 +44,7 @@ export function ThemeSwatch({
         style={{
           width: 20,
           height: 20,
-          borderRadius: 10,
+          borderRadius: tokens.radii.pill,
           backgroundColor: definition.accent,
         }}
       />

@@ -17,7 +17,7 @@ export function MenuButton() {
       style={({ pressed }) => ({
         width: 40,
         height: 40,
-        borderRadius: 12,
+        borderRadius: tokens.radii.md,
         backgroundColor: tokens.colors.surfaceMuted,
         alignItems: 'center',
         justifyContent: 'center',

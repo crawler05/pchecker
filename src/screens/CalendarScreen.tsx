@@ -217,7 +217,7 @@ export function CalendarScreen() {
                   style={{
                     width: 10,
                     height: 10,
-                    borderRadius: 5,
+                    borderRadius: tokens.radii.pill,
                     backgroundColor: tokens.colors.flow[option.value],
                   }}
                 />
@@ -230,7 +230,7 @@ export function CalendarScreen() {
               style={{
                 width: 10,
                 height: 10,
-                borderRadius: 5,
+                borderRadius: tokens.radii.pill,
                 backgroundColor: tokens.colors.predicted,
               }}
             />
@@ -241,7 +241,7 @@ export function CalendarScreen() {
               style={{
                 width: 10,
                 height: 10,
-                borderRadius: 5,
+                borderRadius: tokens.radii.pill,
                 backgroundColor: tokens.colors.fertile,
               }}
             />
@@ -252,7 +252,7 @@ export function CalendarScreen() {
               style={{
                 width: 12,
                 height: 12,
-                borderRadius: 3,
+                borderRadius: tokens.radii.sm,
                 borderWidth: 2,
                 borderColor: tokens.colors.ovulation,
               }}
