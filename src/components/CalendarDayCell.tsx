@@ -81,7 +81,7 @@ export function CalendarDayCell({
             style={{
               width: 8,
               height: 8,
-              borderRadius: 4,
+              borderRadius: tokens.radii.pill,
               backgroundColor: tokens.colors.flow[flow],
             }}
           />
@@ -91,7 +91,7 @@ export function CalendarDayCell({
             style={{
               width: 8,
               height: 8,
-              borderRadius: 4,
+              borderRadius: tokens.radii.pill,
               backgroundColor: tokens.colors.predicted,
             }}
           />
@@ -101,7 +101,7 @@ export function CalendarDayCell({
             style={{
               width: 8,
               height: 8,
-              borderRadius: 4,
+              borderRadius: tokens.radii.pill,
               backgroundColor: tokens.colors.fertile,
             }}
           />
