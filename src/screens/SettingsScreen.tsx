@@ -64,7 +64,11 @@ function SettingSwitch({
   );
 }
 
-export function SettingsScreen() {
+export function SettingsScreen({
+  onOpenAbout,
+}: {
+  onOpenAbout: () => void;
+}) {
   const { tokens, theme, setTheme } = useTheme();
   const { settings, updateSettings, refresh, error: storeError } =
     useCycleStoreContext();
@@ -259,7 +263,7 @@ export function SettingsScreen() {
           color="muted"
           style={{ marginTop: tokens.spacing.xs }}
         >
-          Choose a dark theme. Your selection is saved on this device.
+          Choose a soft theme. Your selection is saved on this device.
         </AppText>
         <View
           style={{
@@ -385,6 +389,12 @@ export function SettingsScreen() {
         title={isSaving ? 'Saving' : 'Save settings'}
         onPress={() => void saveSettings()}
         disabled={isSaving}
+      />
+      <Button
+        title="About Cadence"
+        variant="secondary"
+        onPress={onOpenAbout}
+        style={{ borderRadius: tokens.radii.pill }}
       />
 
       <Card>

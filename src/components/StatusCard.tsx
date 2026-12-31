@@ -1,6 +1,8 @@
-import type { CyclePhase, CyclePrediction } from '../domain/types';
+import { View } from 'react-native';
+import { diffCalendarDays } from '../domain/dateUtils';
+import type { CalendarDate, CyclePhase, CyclePrediction } from '../domain/types';
 import { useTheme } from '../theme/ThemeProvider';
-import { AppText, Button, Card } from './ui';
+import { AppText, Card } from './ui';
 
 const PHASE_LABELS: Record<CyclePhase, string> = {
   menstrual: 'Menstrual phase',
@@ -10,52 +12,78 @@ const PHASE_LABELS: Record<CyclePhase, string> = {
   late: 'Late period',
 };
 
-export interface StatusCardProps {
-  prediction: CyclePrediction;
-  onOpenLog: () => void;
+function formatDayCount(value: number): string {
+  return `${value} ${value === 1 ? 'day' : 'days'}`;
 }
 
-export function StatusCard({ prediction, onOpenLog }: StatusCardProps) {
+export interface StatusCardProps {
+  prediction: CyclePrediction;
+  today: CalendarDate;
+}
+
+export function StatusCard({ prediction, today }: StatusCardProps) {
   const { tokens } = useTheme();
-  const hasPrediction = prediction.predictedNextPeriodStart !== null;
-  const title = prediction.isLate
-    ? `Period ${prediction.daysLate} day(s) late`
-    : hasPrediction && prediction.phase
-      ? PHASE_LABELS[prediction.phase]
-      : 'Start tracking your cycle';
-  const body = prediction.isLate
-    ? `Estimated start was ${prediction.predictedNextPeriodStart}. Log a new period if it has started.`
-    : hasPrediction
-      ? `${prediction.currentCycleDay ? `Cycle day ${prediction.currentCycleDay}. ` : ''}Estimated next period: ${prediction.predictedNextPeriodStart}.`
-      : 'Log bleeding or use a manual cycle start to begin predictions.';
+  const nextPeriod = prediction.predictedNextPeriodStart;
+  const daysUntil = nextPeriod ? diffCalendarDays(nextPeriod, today) : null;
+  let timingLabel = 'Start tracking your cycle';
+  let timingDetail = 'Log a period to see your cycle estimates.';
+
+  if (nextPeriod && daysUntil !== null) {
+    timingDetail = `Estimated next period: ${nextPeriod}`;
+    if (prediction.isLate) {
+      timingLabel = `${formatDayCount(prediction.daysLate)} late`;
+    } else if (daysUntil === 0) {
+      timingLabel = 'Period due today';
+    } else {
+      timingLabel = `${formatDayCount(daysUntil)} until next period`;
+    }
+  }
+
+  const phaseLabel = prediction.phase
+    ? PHASE_LABELS[prediction.phase]
+    : 'Not tracked';
 
   return (
-    <Card
-      style={prediction.isLate ? { borderColor: tokens.colors.danger } : undefined}
-    >
-      <AppText variant="headline" color={prediction.isLate ? 'danger' : 'text'}>
-        {title}
-      </AppText>
-      <AppText variant="body" color="muted" style={{ marginTop: tokens.spacing.sm }}>
-        {body}
-      </AppText>
-      <Button
-        title="Open daily log"
-        onPress={onOpenLog}
-        textColor={tokens.colors.primaryText}
-        textStyle={{ fontWeight: '700' }}
+    <Card style={{ alignItems: 'center', paddingVertical: tokens.spacing.xl }}>
+      <View
         style={{
-          marginTop: tokens.spacing.lg,
-          alignSelf: 'stretch',
-          minHeight: 52,
-          backgroundColor: tokens.colors.primary,
+          width: 216,
+          height: 216,
+          borderRadius: 108,
+          borderWidth: 12,
           borderColor: tokens.colors.primary,
-          borderRadius: tokens.radii.pill,
+          backgroundColor: tokens.colors.surfaceMuted,
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: tokens.spacing.lg,
         }}
-      />
-      <AppText variant="caption" color="muted" style={{ marginTop: tokens.spacing.md }}>
-        Estimates are informational only. They are not medical advice or
-        contraception.
+      >
+        <AppText variant="caption" color="muted">
+          Cycle day
+        </AppText>
+        <AppText
+          variant="display"
+          style={{ fontSize: 52, lineHeight: 60, fontWeight: '700' }}
+        >
+          {prediction.currentCycleDay ?? '—'}
+        </AppText>
+        <AppText variant="body" color="primary" style={{ textAlign: 'center' }}>
+          {phaseLabel}
+        </AppText>
+        <AppText
+          variant="caption"
+          color="muted"
+          style={{ marginTop: tokens.spacing.sm, textAlign: 'center' }}
+        >
+          {timingLabel}
+        </AppText>
+      </View>
+      <AppText
+        variant="caption"
+        color="muted"
+        style={{ marginTop: tokens.spacing.lg, textAlign: 'center' }}
+      >
+        {timingDetail}
       </AppText>
     </Card>
   );

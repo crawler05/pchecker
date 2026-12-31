@@ -7,34 +7,34 @@ describe('themes', () => {
 
   it('defines the Lavender, Pink, and Brown palettes', () => {
     expect(themes.lavender).toEqual({
-      bg: '#101014',
-      surface: '#181820',
-      surfaceElevated: '#1C1C24',
-      border: 'rgba(255,255,255,0.06)',
-      accent: '#C4B5FD',
-      accentText: '#121218',
-      text: '#FFFFFF',
-      textMuted: '#9CA3AF',
+      bg: '#F7F5FF',
+      surface: '#FFFFFF',
+      surfaceElevated: '#F1EDFF',
+      border: 'rgba(139,92,246,0.18)',
+      accent: '#8B5CF6',
+      accentText: '#FFFFFF',
+      text: '#2E2940',
+      textMuted: '#746C88',
     });
     expect(themes.rose).toEqual({
-      bg: '#141012',
-      surface: '#20181C',
-      surfaceElevated: '#281E24',
-      border: 'rgba(244,167,185,0.12)',
-      accent: '#F4A7B9',
-      accentText: '#1A1014',
-      text: '#FDF2F5',
-      textMuted: '#BFA5AD',
+      bg: '#FFF5F7',
+      surface: '#FFFFFF',
+      surfaceElevated: '#FFF0F4',
+      border: 'rgba(236,72,153,0.16)',
+      accent: '#EC4899',
+      accentText: '#FFFFFF',
+      text: '#3D232E',
+      textMuted: '#8A6470',
     });
     expect(themes.cocoa).toEqual({
-      bg: '#14110F',
-      surface: '#201B18',
-      surfaceElevated: '#2A221E',
-      border: 'rgba(212,163,115,0.12)',
-      accent: '#D4A373',
-      accentText: '#1A130E',
-      text: '#F8F2EC',
-      textMuted: '#B5A498',
+      bg: '#FBF7F2',
+      surface: '#FFFFFF',
+      surfaceElevated: '#F6EEE6',
+      border: 'rgba(192,138,90,0.22)',
+      accent: '#C08A5A',
+      accentText: '#2A1B12',
+      text: '#33261F',
+      textMuted: '#7E6A5D',
     });
   });
 

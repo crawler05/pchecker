@@ -35,7 +35,9 @@ export function ThemeSwatch({
         borderRadius: tokens.radii.md,
         borderWidth: 1,
         borderColor: selected ? definition.accent : tokens.colors.border,
-        backgroundColor: tokens.colors.surfaceMuted,
+        backgroundColor: selected
+          ? definition.surfaceElevated
+          : tokens.colors.surfaceMuted,
         opacity: pressed ? 0.7 : 1,
       })}
     >

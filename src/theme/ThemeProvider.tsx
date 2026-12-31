@@ -12,14 +12,14 @@ import {
   getSettingsValue,
   setSettingsValue,
 } from '../storage/sqliteSettings';
-import { darkTokens } from './tokens';
+import { lightTokens } from './tokens';
 import type { ThemeTokens } from './tokens';
 import { DEFAULT_THEME, isThemeId, themes } from './themes';
 import type { ThemeDefinition, ThemeId } from './themes';
 
 export interface ThemeContextValue {
   tokens: ThemeTokens;
-  mode: 'dark';
+  mode: 'light' | 'dark';
   theme: ThemeId;
   setTheme(theme: ThemeId): Promise<void>;
 }
@@ -37,9 +37,9 @@ function accentVariant(accent: string, alpha: string): string {
 
 function createThemeTokens(definition: ThemeDefinition): ThemeTokens {
   return {
-    ...darkTokens,
+    ...lightTokens,
     colors: {
-      ...darkTokens.colors,
+      ...lightTokens.colors,
       background: definition.bg,
       surface: definition.surface,
       surfaceMuted: definition.surfaceElevated,
@@ -120,7 +120,7 @@ export function ThemeProvider({
     [activeTheme],
   );
   const value = useMemo<ThemeContextValue>(
-    () => ({ tokens, mode: 'dark', theme: activeTheme, setTheme }),
+    () => ({ tokens, mode: 'light', theme: activeTheme, setTheme }),
     [tokens, activeTheme, setTheme],
   );
 
