@@ -1,7 +1,6 @@
 import { View } from 'react-native';
 import type { PropsWithChildren } from 'react';
 import { useTheme } from '../theme/ThemeProvider';
-import { MenuButton } from './MenuButton';
 import { AppText, Screen } from './ui';
 
 export function PrimaryScreen({
@@ -11,15 +10,15 @@ export function PrimaryScreen({
   const { tokens } = useTheme();
 
   return (
-    <Screen>
+    <Screen contentContainerStyle={{ paddingBottom: 120 }}>
       <View
         style={{
           flexDirection: 'row',
           alignItems: 'center',
+          justifyContent: 'space-between',
           gap: tokens.spacing.md,
         }}
       >
-        <MenuButton />
         <AppText
           variant="display"
           accessibilityRole="header"

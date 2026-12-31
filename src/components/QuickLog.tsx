@@ -1,14 +1,23 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { FLOW_OPTIONS } from '../constants/logOptions';
 import type { CalendarDate, FlowIntensity } from '../domain/types';
 import { useTheme } from '../theme/ThemeProvider';
-import { AppText, Card, Chip } from './ui';
+import { AppText, Button, Card } from './ui';
+
+const QUICK_FLOW_OPTIONS = FLOW_OPTIONS.filter(
+  (option) =>
+    option.value === 'light' ||
+    option.value === 'medium' ||
+    option.value === 'heavy',
+);
 
 export interface QuickLogProps {
   date: CalendarDate;
   currentFlow: FlowIntensity;
   disabled?: boolean;
   onSelect: (flow: FlowIntensity) => void;
+  onOpenLog: () => void;
 }
 
 export function QuickLog({
@@ -16,39 +25,72 @@ export function QuickLog({
   currentFlow,
   disabled = false,
   onSelect,
+  onOpenLog,
 }: QuickLogProps) {
   const { tokens } = useTheme();
-  const rows = [
-    FLOW_OPTIONS.slice(0, 2),
-    FLOW_OPTIONS.slice(2, 4),
-    FLOW_OPTIONS.slice(4, 6),
-  ];
 
   return (
     <Card>
-      <AppText variant="headline">Quick log flow</AppText>
-      <AppText variant="caption" color="muted" style={{ marginTop: tokens.spacing.xs }}>
-        {date}
-      </AppText>
-      <View style={{ gap: tokens.spacing.sm, marginTop: tokens.spacing.md }}>
-        {rows.map((row, rowIndex) => (
-          <View
-            key={rowIndex}
-            style={{ flexDirection: 'row', gap: tokens.spacing.sm }}
-          >
-            {row.map((option) => (
-              <View key={option.value} style={{ flex: 1 }}>
-                <Chip
-                  label={option.label}
-                  selected={currentFlow === option.value}
-                  disabled={disabled}
-                  onPress={() => onSelect(option.value)}
-                  style={{ width: '100%' }}
-                />
-              </View>
-            ))}
-          </View>
-        ))}
+      <Button
+        title="Log today"
+        onPress={onOpenLog}
+        textStyle={{ fontWeight: '700' }}
+        style={{ minHeight: 52, borderRadius: tokens.radii.pill }}
+      />
+      <View
+        style={{
+          flexDirection: 'row',
+          gap: tokens.spacing.sm,
+          marginTop: tokens.spacing.md,
+        }}
+      >
+        {QUICK_FLOW_OPTIONS.map((option) => {
+          const selected = currentFlow === option.value;
+          return (
+            <Pressable
+              key={option.value}
+              accessible
+              accessibilityRole="button"
+              accessibilityLabel={`${option.label} flow for ${date}`}
+              accessibilityState={{ selected, disabled }}
+              disabled={disabled}
+              onPress={() => onSelect(option.value)}
+              style={({ pressed }) => [
+                {
+                  flex: 1,
+                  alignItems: 'center',
+                  paddingVertical: tokens.spacing.md,
+                  borderRadius: tokens.radii.md,
+                  borderWidth: 1,
+                  borderColor: selected
+                    ? tokens.colors.primary
+                    : tokens.colors.border,
+                  backgroundColor: selected
+                    ? tokens.colors.primary
+                    : tokens.colors.surface,
+                },
+                pressed && { opacity: 0.7 },
+              ]}
+            >
+              <Ionicons
+                name="water"
+                size={20}
+                color={
+                  selected
+                    ? tokens.colors.primaryText
+                    : tokens.colors.flow[option.value]
+                }
+              />
+              <AppText
+                variant="caption"
+                color={selected ? 'primaryText' : 'text'}
+                style={{ marginTop: tokens.spacing.xs }}
+              >
+                {option.label}
+              </AppText>
+            </Pressable>
+          );
+        })}
       </View>
     </Card>
   );

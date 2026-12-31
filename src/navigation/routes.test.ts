@@ -1,7 +1,7 @@
 import { PRIMARY_ROUTES } from './routes';
 
 describe('primary navigation routes', () => {
-  it('lists drawer pages in the required order', () => {
+  it('lists primary pages in the required order', () => {
     expect(PRIMARY_ROUTES.map((route) => route.key)).toEqual([
       'Home',
       'Calendar',
@@ -10,7 +10,7 @@ describe('primary navigation routes', () => {
       'About',
     ]);
     expect(PRIMARY_ROUTES.map((route) => route.label)).toEqual([
-      'Home',
+      'Today',
       'Calendar',
       'Insights',
       'Settings',
